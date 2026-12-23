@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Horror Story - interaktiv psixologik qo'rqinchli hikoyalar. Har bir tanlov oxiratni o'zgartiradi.">
+  <meta name="theme-color" content="#0a0a0a">
+  <title>Horror Story — Interaktiv qo'rqinchli hikoyalar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Ambient layers -->
+  <div class="fx-noise" aria-hidden="true"></div>
+  <div class="fx-vignette" aria-hidden="true"></div>
+  <div class="fx-flicker" aria-hidden="true"></div>
+  <div class="fog-layer" aria-hidden="true">
+    <div class="fog fog-a"></div>
+    <div class="fog fog-b"></div>
+    <div class="fog fog-c"></div>
+  </div>
+
+  <!-- Background -->
+  <div class="site-bg" id="site-bg" aria-hidden="true">
+    <div class="site-bg-image" id="site-bg-image"></div>
+    <div class="site-bg-overlay"></div>
+  </div>
+
+  <!-- Top bar -->
+  <header class="topbar" id="topbar">
+    <button class="brand-mark" id="brand-home" aria-label="Bosh sahifaga qaytish">
+      <span class="brand-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 3C7.5 3 4 6.5 4 10.5C4 13 5.2 15.1 7 16.5V20C7 20.6 7.4 21 8 21H16C16.6 21 17 20.6 17 20V16.5C18.8 15.1 20 13 20 10.5C20 6.5 16.5 3 12 3Z" stroke="currentColor" stroke-width="1.2"/>
+          <path d="M9 21V22.5M12 21V23M15 21V22.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          <path d="M9.5 10.5C9.5 10.5 10.2 12 12 12C13.8 12 14.5 10.5 14.5 10.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+          <circle cx="9.2" cy="9" r="0.8" fill="currentColor"/>
+          <circle cx="14.8" cy="9" r="0.8" fill="currentColor"/>
+        </svg>
+      </span>
+      <span class="brand-name">HORROR STORY</span>
+    </button>
+
+    <nav class="topbar-actions" aria-label="Asosiy navigatsiya">
+      <button class="icon-btn" id="btn-open-endings" aria-label="Yakunlar kolleksiyasi" title="Yakunlar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3L13.8 8.2L19 10L13.8 11.8L12 17L10.2 11.8L5 10L10.2 8.2L12 3Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+          <path d="M18.5 14L19.4 16.6L22 17.5L19.4 18.4L18.5 21L17.6 18.4L15 17.5L17.6 16.6L18.5 14Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>
+        </svg>
+        <span class="btn-label">Yakunlar</span>
+      </button>
+      <button class="icon-btn" id="btn-open-settings" aria-label="Sozlamalar" title="Sozlamalar">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 8.5C10.07 8.5 8.5 10.07 8.5 12C8.5 13.93 10.07 15.5 12 15.5C13.93 15.5 15.5 13.93 15.5 12C15.5 10.07 13.93 8.5 12 8.5Z" stroke="currentColor" stroke-width="1.3"/>
+          <path d="M19 12C19 11.7 18.98 11.4 18.94 11.11L20.74 9.7L19.24 7.1L17.12 7.96C16.65 7.56 16.12 7.24 15.54 7.01L15.22 4.75H12.22L11.9 7.01C11.32 7.24 10.79 7.56 10.32 7.96L8.2 7.1L6.7 9.7L8.5 11.11C8.46 11.4 8.44 11.7 8.44 12C8.44 12.3 8.46 12.6 8.5 12.89L6.7 14.3L8.2 16.9L10.32 16.04C10.79 16.44 11.32 16.76 11.9 16.99L12.22 19.25H15.22L15.54 16.99C16.12 16.76 16.65 16.44 17.12 16.04L19.24 16.9L20.74 14.3L18.94 12.89C18.98 12.6 19 12.3 19 12Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+        </svg>
+        <span class="btn-label">Sozlamalar</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- LANDING -->
+  <main id="app" class="app">
+    <section class="screen screen-active" id="screen-landing" aria-label="Bosh sahifa">
+      <div class="landing-inner">
+        <p class="eyebrow landing-eyebrow">
+          <span class="eyebrow-line" aria-hidden="true"></span>
+          <span class="eyebrow-text">Interaktiv psixologik triller</span>
+          <span class="eyebrow-line" aria-hidden="true"></span>
+        </p>
+
+        <div class="title-wrap">
+          <div class="title-glow" aria-hidden="true"></div>
+          <p class="title-pre">Sizning tanlovingiz. Sizning taqdiringiz.</p>
+          <h1 class="main-title" aria-label="Horror Story">
+            <span class="title-word title-word-horror">HORROR</span>
+            <span class="title-word title-word-story">STORY</span>
+          </h1>
+          <p class="main-subtitle">Har bir tanlov oxiratni o'zgartiradi.</p>
+        </div>
+
+        <p class="landing-lead">
+          O'n ta sirli hikoya va o'zingiz yaratadigan cheksiz hikoyalar. Har bir qaror sizni boshqa oxiratga olib boradi.
+          Hech kim sizni ogohlantirmaydi — faqat o'zingiz.
+        </p>
+
+        <div class="landing-actions">
+          <button class="btn btn-primary" id="btn-start">
+            <span class="btn-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5L18 12L8 18.5V5.5Z"/></svg>
+            </span>
+            <span>Hikoyani boshlash</span>
+          </button>
+          <button class="btn btn-secondary" id="btn-stories">
+            <span>Hikoyalar</span>
+          </button>
+          <button class="btn btn-ghost" id="btn-landing-sound" aria-pressed="false" aria-label="Atmosfera ovozini yoqish">
+            <span class="btn-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 9V15H8L13 20V4L8 9H4Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path id="landing-sound-waves" d="M16 9C17.2 10.2 17.2 13.8 16 15M19 7C21 9.5 21 14.5 19 17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </span>
+            <span id="btn-landing-sound-text">Ovoz: O'chiq</span>
+          </button>
+        </div>
+
+        <div class="landing-meta">
+          <div class="meta-item">
+            <span class="meta-num">10</span>
+            <span class="meta-label">hikoya</span>
+          </div>
+          <div class="meta-divider" aria-hidden="true"></div>
+          <div class="meta-item">
+            <span class="meta-num">30+</span>
+            <span class="meta-label">oxirat</span>
+          </div>
+          <div class="meta-divider" aria-hidden="true"></div>
+          <div class="meta-item">
+            <span class="meta-num">∞</span>
+            <span class="meta-label">tanlov</span>
+          </div>
+        </div>
+
+        <div class="scroll-hint" aria-hidden="true">
+          <span class="scroll-hint-line"></span>
+          <span class="scroll-hint-text">Pastga</span>
+        </div>
+      </div>
+    </section>
+    <!-- STORY SELECT -->
+    <section class="screen" id="screen-select" aria-label="Hikoyalar ro'yxati">
+      <div class="section-inner">
+        <div class="section-header">
+          <p class="eyebrow">
+            <span class="eyebrow-line" aria-hidden="true"></span>
+            <span class="eyebrow-text">Birini tanlang</span>
+            <span class="eyebrow-line" aria-hidden="true"></span>
+          </p>
+          <h2 class="section-title">Hikoyalar</h2>
+          <p class="section-lead">Har bir hikoya o'z siriga ega. Tanlovlaringiz sizni qayerga olib borishini faqat siz bilasiz.</p>
+        </div>
+
+        <button class="ai-banner" id="btn-open-ai" type="button">
+          <span class="ai-banner-icon" aria-hidden="true">✦</span>
+          <span class="ai-banner-copy">
+            <strong>AI bilan o'z hikoyangizni yarating</strong>
+            <span>Yoqqan mavzuingizni yozing — sizga shaxsiy qo'rqinchli hikoya tuzib beradi</span>
+          </span>
+          <span class="ai-banner-arrow" aria-hidden="true">→</span>
+        </button>
+
+        <div class="stories-grid" id="stories-grid">
+          <!-- Cards rendered by JS -->
+        </div>
+
+        <div class="section-footer-actions">
+          <button class="btn btn-ghost" id="btn-back-home-from-select">
+            <span class="btn-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 19L8 12L15 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </span>
+            <span>Bosh sahifa</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GAMEPLAY -->
+    <section class="screen" id="screen-game" aria-label="O'yin">
+      <div class="game-inner">
+        <div class="game-topbar">
+          <button class="btn btn-ghost btn-small" id="btn-game-back">
+            <span class="btn-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M15 19L8 12L15 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </span>
+            <span>Hikoyalar</span>
+          </button>
+          <div class="game-meta-top">
+            <p class="game-story-label" id="game-story-label">Hikoya</p>
+            <p class="game-scene-counter" id="game-scene-counter">Sahna 1</p>
+          </div>
+          <button class="btn btn-ghost btn-small" id="btn-game-restart" title="Hikoyani qaytadan boshlash">
+            <span class="btn-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 4V9H9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M20 20V15H15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M20 9C19.2043 7.26786 17.8527 5.85259 16.1631 4.97945C14.4735 4.10631 12.544 3.82674 10.6912 4.18547C8.83847 4.5442 7.17091 5.51978 5.96 6.95L4 9M20 15L18.04 17.05C16.8291 18.4802 15.1615 19.4558 13.3088 19.8145C11.456 20.1733 9.52645 19.8937 7.83686 19.0205C6.14727 18.1474 4.79566 16.7321 4 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </span>
+            <span class="btn-label-hide-mobile">Qaytadan</span>
+          </button>
+        </div>
+
+        <div class="game-progress" aria-label="Hikoya jarayoni">
+          <div class="game-progress-bar">
+            <div class="game-progress-fill" id="game-progress-fill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="game-card" id="game-card">
+          <div class="game-card-atmosphere" aria-hidden="true">
+            <div class="game-card-glow"></div>
+          </div>
+          <div class="game-scene-visual" id="game-scene-visual">
+            <div class="game-scene-visual-inner" id="game-scene-visual-inner">
+              <span class="scene-icon" id="scene-icon" aria-hidden="true">☾</span>
+            </div>
+          </div>
+          <div class="game-content">
+            <p class="game-scene-kicker" id="game-scene-kicker">I bob</p>
+            <h2 class="game-scene-title" id="game-scene-title">Sahna nomi</h2>
+            <div class="game-text-wrap">
+              <p class="game-text" id="game-text"></p>
+              <button class="skip-type-btn" id="btn-skip-type" aria-label="Matnni to'liq ko'rsatish">Matnni o'tkazish ▸</button>
+            </div>
+
+            <div class="game-divider" aria-hidden="true">
+              <span class="game-divider-line"></span>
+              <span class="game-divider-diamond"></span>
+              <span class="game-divider-line"></span>
+            </div>
+
+            <div class="choices-block" id="choices-block">
+              <p class="choices-label" id="choices-label">Tanlovingiz:</p>
+              <div class="choices-list" id="choices-list">
+                <!-- Choices rendered by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENDING -->
+    <section class="screen" id="screen-ending" aria-label="Hikoya yakuni">
+      <div class="ending-inner">
+        <div class="ending-card" id="ending-card">
+          <div class="ending-glow" aria-hidden="true"></div>
+          <p class="eyebrow">
+            <span class="eyebrow-line" aria-hidden="true"></span>
+            <span class="eyebrow-text">Yakun</span>
+            <span class="eyebrow-line" aria-hidden="true"></span>
+          </p>
+          <div class="ending-badge" id="ending-badge">Yakun topildi</div>
+          <h2 class="ending-title" id="ending-title">Yakun nomi</h2>
+          <p class="ending-story-name" id="ending-story-name">Hikoya nomi</p>
+          <div class="ending-divider" aria-hidden="true">
+            <span class="game-divider-line"></span>
+            <span class="game-divider-diamond"></span>
+            <span class="game-divider-line"></span>
+          </div>
+          <p class="ending-text" id="ending-text"></p>
+          <p class="ending-hint" id="ending-hint"></p>
+
+          <div class="ending-actions">
+            <button class="btn btn-primary" id="btn-ending-restart">Qaytadan o'ynash</button>
+            <button class="btn btn-secondary" id="btn-ending-stories">Boshqa hikoya</button>
+            <button class="btn btn-ghost" id="btn-ending-collection">Yakunlar kolleksiyasi</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ENDINGS COLLECTION -->
+    <section class="screen" id="screen-endings" aria-label="Yakunlar kolleksiyasi">
+      <div class="section-inner">
+        <div class="section-header">
+          <p class="eyebrow">
+            <span class="eyebrow-line" aria-hidden="true"></span>
+            <span class="eyebrow-text">Sizning kashfiyotlaringiz</span>
+            <span class="eyebrow-line" aria-hidden="true"></span>
+          </p>
+          <h2 class="section-title">Yakunlar kolleksiyasi</h2>
+          <p class="section-lead">Har bir hikoyada yashirin oxiratlar bor. Barchasini topa olasizmi?</p>
+        </div>
+
+        <div class="endings-collection" id="endings-collection">
+          <!-- Rendered by JS -->
+        </div>
+
+        <div class="section-footer-actions">
+          <button class="btn btn-ghost" id="btn-back-home-from-endings">
+            <span class="btn-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 19L8 12L15 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            </span>
+            <span>Bosh sahifa</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal" id="settings-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="settings-title">
+    <div class="modal-backdrop" id="settings-backdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow eyebrow-left">
+            <span class="eyebrow-text">Atmosfera</span>
+            <span class="eyebrow-line" aria-hidden="true"></span>
+          </p>
+          <h2 class="modal-title" id="settings-title">Sozlamalar</h2>
+        </div>
+        <button class="icon-btn icon-btn-close" id="btn-close-settings" aria-label="Yopish">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-row">
+          <div class="setting-info">
+            <p class="setting-label">Ovoz effektlari</p>
+            <p class="setting-desc">Atmosferik tovushlarni yoqish yoki o'chirish.</p>
+          </div>
+          <button class="toggle" id="toggle-sound" role="switch" aria-checked="false" aria-label="Ovoz effektlari">
+            <span class="toggle-thumb"></span>
+          </button>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <p class="setting-label">Ovoz balandligi</p>
+            <p class="setting-desc">Fon tovushlari darajasi.</p>
+          </div>
+          <div class="volume-wrap">
+            <input type="range" id="volume-range" class="volume-range" min="0" max="100" value="50" aria-label="Ovoz balandligi">
+            <span class="volume-value" id="volume-value">50%</span>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <p class="setting-label">Fon ovozi</p>
+            <p class="setting-desc">O'zingizga mos muhitni tanlang.</p>
+          </div>
+          <div class="sound-options" id="sound-options">
+            <button class="sound-chip" data-sound="rain">Yomg'ir</button>
+            <button class="sound-chip" data-sound="wind">Shamol</button>
+            <button class="sound-chip" data-sound="footsteps">Qadamlar</button>
+            <button class="sound-chip" data-sound="knock">Taqillatish</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <p class="setting-label">Matn tezligi</p>
+            <p class="setting-desc">Hikoya matni qanday tezlikda chiqsin.</p>
+          </div>
+          <div class="sound-options" id="speed-options">
+            <button class="sound-chip" data-speed="slow">Sekin</button>
+            <button class="sound-chip active" data-speed="normal">O'rtacha</button>
+            <button class="sound-chip" data-speed="fast">Tez</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <p class="setting-label">Qo'rqitish effekti</p>
+            <p class="setting-desc">Ba'zan kutilmagan arvoh va qichqiriq paydo bo'ladi. Xohlamasangiz o'chiring.</p>
+          </div>
+          <button class="toggle" id="toggle-jumpscare" role="switch" aria-checked="true" aria-label="Qo'rqitish effekti">
+            <span class="toggle-thumb"></span>
+          </button>
+        </div>
+
+        <div class="setting-row setting-row-danger">
+          <div class="setting-info">
+            <p class="setting-label">Taraqqiyotni tozalash</p>
+            <p class="setting-desc">Saqlangan yakunlar va o'yin holati o'chiriladi.</p>
+          </div>
+          <button class="btn btn-danger btn-small" id="btn-reset-progress">Tozalash</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div class="modal" id="confirm-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="confirm-title">
+    <div class="modal-backdrop" id="confirm-backdrop"></div>
+    <div class="modal-panel modal-panel-small">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirm-title">Tasdiqlash</h2>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-message" id="confirm-message"></p>
+        <div class="confirm-actions">
+          <button class="btn btn-ghost" id="confirm-cancel">Bekor qilish</button>
+          <button class="btn btn-danger" id="confirm-ok">Ha, davom etish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI STORY GENERATOR MODAL -->
+  <div class="modal" id="ai-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="ai-title">
+    <div class="modal-backdrop" id="ai-backdrop"></div>
+    <div class="modal-panel modal-panel-ai">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow eyebrow-left">
+            <span class="eyebrow-text">Hikoya yaratuvchisi</span>
+            <span class="eyebrow-line" aria-hidden="true"></span>
+          </p>
+          <h2 class="modal-title" id="ai-title">Mavzuni ayting, hikoyani yaratamiz</h2>
+        </div>
+        <button class="icon-btn icon-btn-close" id="btn-close-ai" aria-label="Yopish">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="ai-intro">Istalgan mavzuni yozing: joy, narsa, xotira yoki shunchaki bir so'z. U asosida to'liq tarmoqlanuvchi hikoya, sirli dalillar va 3 ta yakun yaratiladi.</p>
+
+        <label class="ai-label" for="ai-topic">Sizning mavzuingiz</label>
+        <div class="ai-input-row">
+          <input type="text" id="ai-topic" class="ai-input" maxlength="80" placeholder="Masalan: eski maktab, suv osti, to'ylar..." autocomplete="off">
+          <button class="btn btn-primary" id="btn-ai-generate" type="button">
+            <span aria-hidden="true">✦</span>
+            <span>Yaratish</span>
+          </button>
+        </div>
+        <p class="ai-error" id="ai-error" aria-live="polite"></p>
+
+        <p class="ai-chips-label">Yoki tez tanlang:</p>
+        <div class="ai-chips" id="ai-chips">
+          <button class="sound-chip" data-topic="eski maktab">Eski maktab</button>
+          <button class="sound-chip" data-topic="suv osti">Suv osti</button>
+          <button class="sound-chip" data-topic="eski qo'g'irchoq">Eski qo'g'irchoq</button>
+          <button class="sound-chip" data-topic="qabriston">Qabriston</button>
+          <button class="sound-chip" data-topic="yomg'irli tun">Yomg'irli tun</button>
+          <button class="sound-chip" data-topic="unutilgan xat">Unutilgan xat</button>
+        </div>
+
+        <div class="ai-result" id="ai-result" hidden>
+          <div class="ai-result-head">
+            <span class="ai-result-mark" aria-hidden="true">✦</span>
+            <div>
+              <p class="ai-result-kicker">Yangi hikoya tayyor</p>
+              <h3 class="ai-result-title" id="ai-result-title"></h3>
+            </div>
+          </div>
+          <p class="ai-result-desc" id="ai-result-desc"></p>
+          <div class="ai-result-actions">
+            <button class="btn btn-primary btn-small" id="btn-ai-play" type="button">Hozir o'ynash</button>
+            <button class="btn btn-secondary btn-small" id="btn-ai-list" type="button">Hikoyalar ro'yxatiga o'tish</button>
+          </div>
+        </div>
+
+        <div class="ai-saved" id="ai-saved" hidden>
+          <p class="ai-saved-title">Oldin yaratilgan hikoyalaringiz</p>
+          <div class="ai-saved-list" id="ai-saved-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help button -->
+  <button class="help-fab" id="btn-open-help" aria-label="Qo'llanmani ochish" title="Qo'llanma">
+    <span class="help-fab-icon" aria-hidden="true">?</span>
+    <span class="help-fab-text">Qo'llanma</span>
+  </button>
+
+  <!-- HELP MODAL -->
+  <div class="modal" id="help-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="help-title">
+    <div class="modal-backdrop" id="help-backdrop"></div>
+    <div class="modal-panel modal-panel-help">
+      <div class="modal-header">
+        <div>
+          <p class="eyebrow eyebrow-left">
+            <span class="eyebrow-text">Yo'riqnoma</span>
+            <span class="eyebrow-line" aria-hidden="true"></span>
+          </p>
+          <h2 class="modal-title" id="help-title">Qanday o'ynaladi?</h2>
+        </div>
+        <button class="icon-btn icon-btn-close" id="btn-close-help" aria-label="Yopish">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="help-list">
+          <div class="help-item">
+            <div class="help-item-num">1</div>
+            <div class="help-item-body">
+              <p class="help-item-title">Hikoyani tanlang</p>
+              <p class="help-item-text">Bosh sahifadagi <strong>"Hikoyani boshlash"</strong> tugmasi birinchi hikoyani boshlaydi. <strong>"Hikoyalar"</strong> bo'limida barcha tayyor hikoyalar hamda <strong>AI Hikoya Yaratuvchisi</strong> bor.</p>
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-num">2</div>
+            <div class="help-item-body">
+              <p class="help-item-title">Tanlov qiling</p>
+              <p class="help-item-text">Har bir sahnada sizga tanlovlar beriladi. Sizning qaroringiz voqealar davomiga va yakunga ta'sir qiladi.</p>
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-num">3</div>
+            <div class="help-item-body">
+              <p class="help-item-title">Matnni o'tkazish</p>
+              <p class="help-item-text">Hikoya matni yozilayotganda uni tezkor ko'rish uchun matn ustiga bosing yoki <strong>"Matnni o'tkazish"</strong> tugmasini ishlating.</p>
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-num">4</div>
+            <div class="help-item-body">
+              <p class="help-item-title">Ovoz va sozlamalar</p>
+              <p class="help-item-text">Yuqoridagi <strong>"Sozlamalar"</strong> orqali fon ovozini, balandlikni, matn tezligini va qo'rqitish effektini sozlashingiz mumkin. Ovoz sukut bo'yicha o'chiq.</p>
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-num">5</div>
+            <div class="help-item-body">
+              <p class="help-item-title">AI bilan o'zingiz yaratting</p>
+              <p class="help-item-text"><strong>"Hikoyalar"</strong> sahifasidagi <strong>"AI bilan o'z hikoyangizni yarating"</strong> tugmasini bosib, istalgan mavzuni kiriting. Hikoya darhol yaratiladi va saqlanadi.</p>
+            </div>
+          </div>
+          <div class="help-item">
+            <div class="help-item-num">6</div>
+            <div class="help-item-body">
+              <p class="help-item-title">Saqlanish va yakunlar</p>
+              <p class="help-item-text">O'yin jarayoni avtomatik saqlanadi. Topilgan yakunlarni <strong>"Yakunlar"</strong> bo'limida ko'rishingiz mumkin. Qayta boshlash uchun o'yin ichidagi <strong>"Qaytadan"</strong> tugmasidan foydalaning.</p>
+            </div>
+          </div>
+        </div>
+        <div class="help-note">
+          <span class="help-note-mark" aria-hidden="true">!</span>
+          <p>Maslahat: Har bir hikoyada yashirin yo'llar bor. Turli tanlovlarni sinab, barcha yakunlarni ochishga harakat qiling.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Jumpscare / Ghost overlay -->
+  <div class="jumpscare" id="jumpscare" aria-hidden="true">
+    <div class="jumpscare-backdrop"></div>
+    <div class="jumpscare-stage">
+      <video class="jumpscare-video" id="jumpscare-video" muted playsinline preload="auto">
+        <source src="https://assets.mixkit.co/videos/preview/mixkit-mysterious-hooded-figure-in-the-forest-40969-large.mp4" type="video/mp4">
+      </video>
+      <div class="jumpscare-fallback show" id="jumpscare-fallback">
+        <div class="ghost-face">
+          <div class="ghost-eyes">
+            <span class="ghost-eye"></span>
+            <span class="ghost-eye"></span>
+          </div>
+          <div class="ghost-mouth"></div>
+        </div>
+        <div class="ghost-mist"></div>
+      </div>
+      <div class="jumpscare-flash"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Audio elements (no autoplay, user-initiated) -->
+  <audio id="audio-rain" loop preload="none">
+    <source src="https://assets.mixkit.co/active_storage/sfx/2515/2515-preview.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="audio-wind" loop preload="none">
+    <source src="https://assets.mixkit.co/active_storage/sfx/1169/1169-preview.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="audio-footsteps" loop preload="none">
+    <source src="https://assets.mixkit.co/active_storage/sfx/2227/2227-preview.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="audio-knock" loop preload="none">
+    <source src="https://assets.mixkit.co/active_storage/sfx/2795/2795-preview.mp3" type="audio/mpeg">
+  </audio>
+  <audio id="audio-scream" preload="none">
+    <source src="https://assets.mixkit.co/active_storage/sfx/2487/2487-preview.mp3" type="audio/mpeg">
+  </audio>
+
+  <script src="stories.js"></script>
+  <script src="ai-stories.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
