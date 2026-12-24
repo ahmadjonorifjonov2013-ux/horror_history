@@ -350,6 +350,7 @@ const STORIES = [
             t += "Oynali shkaf ichida yana bitta eshik ko'rinadi, lekin u qulflangan. Katta soatning tebranishi to'xtagan — xuddi nimanidir kutayotgandek.";
           }
           t += "\n\nUy birdan larzaga keldi. Derazalar taqirladi. Qayerdadir pastda eshiklar birin-ketin yopila boshladi. Vaqt kam.";
+          return t;
         },
         choices: [
           { text: "Kalitni soatga qo'yib, orqaga buraman.", next: "final_door", requires: { hasKey: true } },

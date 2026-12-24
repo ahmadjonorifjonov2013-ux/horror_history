@@ -106,6 +106,7 @@ a {
   z-index: 0;
   background: #0a0a0a;
   pointer-events: none;
+  overflow: hidden;
 }
 
 .site-bg-image {
@@ -1762,6 +1763,17 @@ a {
 
 @media (max-width: 700px) {
   html { font-size: 17px; }
+  .eyebrow {
+    gap: 10px;
+    letter-spacing: 0.16em;
+    max-width: 100%;
+  }
+  .eyebrow-text {
+    white-space: normal;
+  }
+  .landing-eyebrow .eyebrow-line {
+    display: none;
+  }
   .topbar {
     padding: 14px 18px;
   }
@@ -1779,11 +1791,15 @@ a {
     padding: 96px 18px 44px;
   }
   .landing-meta {
-    gap: 16px;
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 18px 0;
   }
   .meta-item {
-    min-width: 54px;
-    gap: 6px;
+    min-width: 0;
+    flex: 1;
+    gap: 5px;
   }
   .stories-grid {
     grid-template-columns: 1fr;

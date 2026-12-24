@@ -363,6 +363,7 @@
         endingId: 'ai_good',
         endingType: 'good',
         endingTitle: 'Tushunilgan sir',
+        choices: [],
         endingText: (() => `Siz ${T} ortida yashiringan haqiqatni qabul qildingiz: ${profile.twist}.\n\nEshik ochildi. Tashqarida tong yorishayotgan edi. ${cap(profile.sound)} endi faqat oddiy tong shovqiniga aylandi.\n\nSiz qaytib keldingiz. Lekin bu safar orqangizda hech kim qolmagan edi.`)()
       },
 
@@ -374,6 +375,7 @@
         endingId: 'ai_neutral',
         endingType: 'neutral',
         endingTitle: 'Yarim eslangan tun',
+        choices: [],
         endingText: (() => `Siz chiqib ketdingiz. ${T} haqidagi voqea xotirangizda xira iz qoldirdi.\n\nErtasi kuni hamma narsa oddiy edi. Faqat bir detal: qayerdadir ${profile.sound} eshitilganda, yuragingiz bir soniya to'xtab qolardi.\n\nSiz tirik qoldingiz. Ba'zi savollar esa javobsiz qolishni tanladi.`)()
       },
 
@@ -385,6 +387,7 @@
         endingId: 'ai_bad',
         endingType: 'bad',
         endingTitle: 'Kutuvchi aks',
+        choices: [],
         endingText: (() => `Siz qoldingiz. Eshik sekin yopildi va ${T} o'z o'rniga qaytdi.\n\nKeyingi kuni boshqa bir odam ${profile.place}ga kiradi. U ${profile.object}ni ko'radi va ${profile.sound}ni eshitadi.\n\nSiz esa uning orqasida, oynaning ichidan jim kutib turasiz — xuddi sizni kutishgandek.`)()
       }
     };
