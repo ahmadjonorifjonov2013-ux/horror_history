@@ -163,10 +163,16 @@
   }
 
   function detectProfile(topic) {
-    const lower = ' ' + topic.toLowerCase() + ' ';
+    const lower = topic.toLowerCase();
     for (const p of PROFILES) {
       for (const k of p.keys) {
-        if (lower.includes(k)) return p;
+        if (k.length <= 3) {
+          // short keys: require word-ish boundary to avoid false matches like 'qor' in 'qorovul'
+          const re = new RegExp('(^|[^a-z0-9\\u0400-\\u04FF\'\\u2019])' + k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '([^a-z0-9\\u0400-\\u04FF\'\\u2019]|$)', 'i');
+          if (re.test(lower)) return p;
+        } else {
+          if (lower.includes(k)) return p;
+        }
       }
     }
     return null;
@@ -179,15 +185,26 @@
     const seed = hashString(topic.toLowerCase());
     const rng = makeRng(seed);
     const profile = detectProfile(topic) || DEFAULT_PROFILE;
-    const T = `«${escapeHtml(topic)}»`;
+    const T = `«${topic}»`;
     const caps = cap(topic);
     const known = !!detectProfile(topic);
+    const topicWord = topic.toLowerCase();
+
+    // Extra mood details derived from seed so same-profile topics differ
+    const moods = ['sovuq nafas', 'eski chang hidi', 'nam qorong\'ilik', 'qalin jimjitlik', 'metall ta\'mli qo\'rquv'];
+    const times = ['soat 00:17 da', 'yarim tunda', 'tong sariq chog\'ida', 'tun oxirida', 'soat 03:03 da'];
+    const senses = ['teri uchida sovuq yugurdi', 'yurak urishi quloqqa urildi', 'nafas olish qiyinlashdi', 'til uchida achchiq ta\'m qoldi', 'oyoqlar yerga yopishib qolgandek bo\'ldi'];
+    const objects2 = ['yorilgan oyna parchasi', 'ho\'l iz', 'eski tugma', 'soch tolasi', 'qora dog\''];
+    const mood = pick(rng, moods);
+    const timeStr = pick(rng, times);
+    const sense = pick(rng, senses);
+    const extraObj = pick(rng, objects2);
 
     const openers = [
-      `Siz bugun ${T} haqida gapirayotgan edingiz. So'ng hamma narsa jim bo'ldi.`,
-      `${T} bilan bog'liq o'sha voqea sizni yana bir bor topib keldi.`,
-      `Kecha siz ${T}ni oddiy narsa deb o'ylagandingiz. Bu tong esa allaqachon kech edi.`,
-      `${T}... Bu so'zni o'ylaganingizda xona sovib ketdi.`
+      `${T} haqida o'ylaganingizda hammasi oddiy tuyulardi. Ammo ${timeStr} bu so'z boshqa ma'no oldi.`,
+      `Siz ${T}ni unutdingiz deb o'ylagandingiz. Lekin ${timeStr} u sizni qayta topdi.`,
+      `Hammasi ${T} bilan boshlandi. Avval shubha, keyin ${mood}, so'ng esa qochib bo'lmaydigan haqiqat.`,
+      `${T} — bu shunchaki mavzu emas edi. ${cap(timeStr)} siz buning narxini ko'rdingiz.`
     ];
     const open = pick(rng, openers);
 
@@ -200,205 +217,258 @@
     ];
     if (!lowerTopic.includes('vaqt')) titleVariants.push(`${caps} Vaqtida`);
     const title = pick(rng, titleVariants);
-
     const id = 'ai-' + slug(topic) + '-' + seed.toString(36).slice(0, 4);
 
-    const textFor = (part) => {
-      if (known) return part;
-      return part + `\n\nSiz yana ${T} haqida o'yladingiz. Bu mavzu endi oddiy so'z emas edi.`;
-    };
+    // Topic-specific sentence used to make every custom topic feel personal
+    const personal = known
+      ? `Bu yerda hammasi ${T} bilan bog'liq edi.`
+      : `Siz ${T} haqida ko'p o'ylagansiz. Endi ${T} siz haqingizda o'ylay boshladi.`;
+
+    const startTexts = [
+      `${open}\n\nSiz ${profile.place} ichida turibsiz. Atrofda ${mood} his qilinadi. Qayerdadir ${profile.sound} eshitiladi.\n\nStol yonida ${profile.object} bor. Uni ko'rganingizda ${sense} — chunki u sizning ${T} bilan bog'liq xotirangizga tegib ketdi. ${personal}`,
+      `${open}\n\n${cap(profile.place)} sizni jim kutib oldi. ${cap(profile.sound)} har bir qadamni kuzatardi.\n\nKo'zingiz ${profile.object}ga tushdi. Yonida ${extraObj} ham bor edi. ${personal} Siz bu joyga tasodifan kelmaganingizni sezdingiz.`
+    ];
+
+    const thresholdTexts = [
+      `${cap(profile.object)} sovuq edi. Uni qo'lingizga olgan zahoti ${mood} kuchaydi. ${cap(profile.sound)} endi aniqroq eshitildi.\n\nOynada ${profile.figure} paydo bo'ldi. U ${T}ni aytgandek lablarini qimirlatdi, lekin ovoz chiqmadi.\n\nDevor yonida ${profile.clue} yotardi. ${personal}`,
+      `Qo'lingizdagi ${profile.object} sizni oldinga tortdi. ${cap(profile.place)} ichida havo og'irlashdi, ${sense}.\n\n${cap(profile.figure)} uzoqdan qarab turardi. Uning qarashida ${T} haqida bilgan hamma narsangiz bor edi.\n\nPastroqda ${profile.clue} ko'rindi. Bu dalil tasodif emas edi.`
+    ];
+
+    const evidenceTexts = [
+      `${cap(profile.clue)}ni ochdingiz. Ichida sizning ismingiz va ${T} haqida yozilgan satr bor edi:\n\n«Bu yerga kirgan kishi ${T}ni tanlaydi. Ammo ${T} ham uni tanlaydi.»\n\nYozuvning tagida ${extraObj} izi bor edi. ${cap(sense)}.`,
+      `${cap(profile.clue)} siz kutmagandek aniq gapirdi. Unda ${T} bilan bog'liq sana va sizning imzongiz bor edi.\n\nOrqa tarafda yana bir jumla: «Eslasang — chiqasan. Inkor etsang — qolasan.»\n\n${cap(profile.sound)} to'xtab qoldi. Bu sukut javobning o'zi edi.`
+    ];
+
+    const whisperTexts = [
+      `${cap(profile.sound)} orasidan ovoz ajraldi. Bu sizning ovozingiz edi, lekin u ${T} haqida siz aytmagan gaplarni aytdi.\n\n«Men seni ogohlantirdim,» dedi ovoz. «${caps} seni bu yerga olib keldi. Endi yolg'on gapirma.»\n\nEshik ortida qadam tovushi yaqinlashdi. ${cap(sense)}.`,
+      `Jimlikda bir narsa shitirladi. So'ng ${profile.sound} ichidan tanish ovoz chiqdi: «${T}ni esla...»\n\nBu ovoz sizni ayblamadi, sizni chaqirdi. Lekin chaqiriqning oxirida boshqa bir nafas ham bor edi.\n\n${cap(profile.figure)} eshik soyasida qotib qoldi.`
+    ];
+
+    const witnessTexts = [
+      `${cap(profile.figure)} yaqinlashdi. Uning yuzi sizniki, lekin qarashi begona edi.\n\n«Siz ${T}ni qidirib keldingiz,» dedi u. «Men esa shu qidiruv ichida qolib ketganman.»\n\nYorug'lik miltilladi. Ikki siluet — bir xona. ${personal}`,
+      `Qorong'idan ${profile.figure} chiqdi. U qo'lida ${profile.object}ni ushlab turardi.\n\n«${caps} seni ham shu yerga olib keldi,» dedi u sekin. «Farqi yo'q: sen qochasanmi yoki eslaysanmi.»\n\nSiz orqaga chekindingiz, lekin ${sense}.`
+    ];
+
+    const hiddenTexts = [
+      `Yashirin joydan ${extraObj} va buklangan qog'oz topdingiz. Qog'ozda yozilgan edi: ${profile.secret}.\n\nPastki qatorda yana bitta gap bor: «${T} — kalit ham, eshik ham.»\n\nEndi bu voqea tasodif emasligini bildingiz. ${cap(profile.place)} sizni sinayotgan edi.`,
+      `Devor ortida kichik bo'shliq bor edi. Ichida ${profile.clue} va eski yozuv topildi.\n\nYozuvda shunday deyilgan: «${caps} bilan bog'liq haqiqat yashirilmaydi. U faqat kechiktiriladi.»\n\nSiz qog'ozni buklab oldingiz. ${cap(sense)}.`
+    ];
+
+    const memoryTexts = [
+      `Ko'zingizni yumdingiz. Esingizga ${T} bilan bog'liq eski lahza keldi: ${profile.place}, ${profile.sound}, va siz e'tibor bermagan bir signal.\n\nO'shanda siz jim ketgansiz. Shuning uchun bu voqea tugamagan.\n\n${cap(profile.figure)} sizga qaradi: «Endi qaytib qarading. Bu allaqachon jasorat.»`,
+      `Xotira to'satdan yorildi. Siz ${T} haqida birinchi marta qachon o'ylaganingizni esladingiz.\n\nO'sha paytda ham ${profile.sound} bor edi. O'sha paytda ham nimadir sizni ogohlantirgan.\n\n«Sen unutding, men kutdim,» dedi ichki ovoz. ${personal}`
+    ];
+
+    const reversalTexts = [
+      `Siz to'xtadingiz. Endi tushundingiz: ${profile.twist}.\n\n${cap(profile.figure)} ham to'xtadi. U sizning dushmaningiz emas, siz tashlab ketgan tomoningiz edi.\n\nOldingizda ikkita yo'l bor: ${T}ni inkor qilish yoki haqiqatni olib chiqish.`,
+      `Hammasi joyiga tushdi. ${cap(profile.secret)}.\n\n${T} sizni qo'rqitish uchun emas, eslatish uchun qaytgan edi. ${cap(sense)}.\n\nEshik oldida turgan soya sizdan javob kutardi.`
+    ];
+
+    const corridorTexts = [
+      `Siz yugurdingiz. Koridor uzayib bordi. Har bir eshikda ${T} degan yozuv bor edi.\n\n${cap(profile.sound)} orqadan ergashdi. Qochish oson emas ekan — bu joy sizning ichingizda qurilganga o'xshaydi.\n\nOxirgi burilishda ${profile.object} yana paydo bo'ldi.`,
+      `Chiqish yo'lini qidirdingiz, lekin ${profile.place} sizni qaytaraverdi. Devorda ${extraObj} izi, polga ${profile.object} soyasi tushgan.\n\n${T} sizni qo'yib yubormasligini his qildingiz. Lekin bu qo'rquv ichida ham tanlov bor edi.`
+    ];
+
+    const finalTexts = [
+      `Hammasi jim. Oldingizda ${profile.object} va bitta ochiq eshik turibdi. ${cap(profile.figure)} uzoqdan qaraydi.\n\n${cap(T)} haqidagi haqiqat endi yashirin emas: ${profile.twist}.\n\nEndi qarorni siz berasiz — qochasizmi, qolasizmi yoki eslab olasizmi?`,
+      `So'nggi xona. ${cap(profile.sound)} butunlay to'xtadi. Faqat siz va ${T} qoldi.\n\n${cap(profile.secret)}. Shu gap hammasini tushuntirdi.\n\nEshik ochiq. Lekin qaysi «siz» chiqishini hal qilish kerak.`
+    ];
 
     const scenes = {
       start: {
         kicker: 'I bob',
-        title: 'Boshlanish',
+        title: pick(rng, ['Boshlanish', 'Birinchi signal', 'Kutilmagan chaqiriq']),
         icon: profile.icon,
-        text: textFor(
-          `${open}\n\nSiz ${profile.place} ichida turibsiz. Havo og'ir, chiroqlar miltillaydi. Qayerdadir ${profile.sound} eshitiladi.\n\nStol yonida ${profile.object} bor. Uni ko'rganingizda yuragingiz tez urdi — chunki u sizga tegishli ekanini bilasiz, lekin qachon qoldirganingizni eslay olmaysiz.`
-        ),
+        text: pick(rng, startTexts),
         choices: [
-          { text: `${cap(profile.object)}ni qo'limga olaman.`, next: 'threshold', set: { noticed: true } },
+          { text: `${cap(profile.object)}ni tekshiraman.`, next: 'threshold', set: { noticed: true } },
           { text: `${cap(profile.sound)} tomonga boraman.`, next: 'witness', set: { sawFigure: true } },
-          { text: 'Hech narsaga tegmay, chiqish yo\'lini qidiraman.', next: 'corridor', set: { fled: true } }
+          { text: 'Chiqish yo\'lini qidiraman, lekin ortimga qarayman.', next: 'corridor', set: { fled: true } }
         ]
       },
 
       threshold: {
         kicker: 'II bob',
-        title: 'Chegara',
+        title: pick(rng, ['Chegara', 'Xavfli iz', 'Noaniq belgi']),
         icon: '◐',
-        text: textFor(
-          `${cap(profile.object)} sovuq edi. Uni ko'targaningizda xona o'zgardi: devorlar biroz yaqinlashdi, ${profile.sound} esa endi aniqroq eshitildi.\n\nOynada ${profile.figure} ko'rindi. U sizga qarab turardi, lekin harakati bir soniya kechroq edi.\n\nDevor yonida ${profile.clue} yotardi.`
-        ),
+        text: pick(rng, thresholdTexts),
         choices: [
-          { text: `${cap(profile.clue)}ni tekshiraman.`, next: 'evidence', set: { foundClue: true } },
-          { text: 'Ovozga quloq solaman.', next: 'whisper', set: { heardVoice: true } },
-          { text: 'Oynadagi shaklga yaqinlashaman.', next: 'witness', set: { sawFigure: true } }
+          { text: `${cap(profile.clue)}ni o'qiyman.`, next: 'evidence', set: { foundClue: true } },
+          { text: 'Ovozni diqqat bilan tinglayman.', next: 'whisper', set: { heardVoice: true } },
+          { text: 'Shaklga yaqinlashaman.', next: 'witness', set: { sawFigure: true } }
         ]
       },
 
       evidence: {
         kicker: 'II bob',
-        title: 'Dalil',
+        title: pick(rng, ['Dalil', 'Yozuv', 'Imzo']),
         icon: '▤',
-        text: textFor(
-          `${cap(profile.clue)}ni ochganingizda ichida sizning ismingiz bor edi. Yonida esa siz aytmagan bir jumla yozilgan:\n\n«${T} seni o'ziga chaqirdi. Qaytish uchun esla.»\n\nXona jim bo'ldi. Siz bu yozuvni ilgari ham ko'rgandek bo'ldingiz — xuddi boshqa bir kechada.`
-        ),
+        text: pick(rng, evidenceTexts),
         choices: [
-          { text: 'Yozuvning orqasini ham tekshiraman.', next: 'hidden', set: { foundProof: true } },
-          { text: 'Shaklga qarab: «Sen kimsan?» deyman.', next: 'witness' },
-          { text: 'Hammasini tashlab, darhol chiqaman.', next: 'reversal', set: { realized: true } }
+          { text: 'Yashirin joyni ham tekshiraman.', next: 'hidden', set: { foundProof: true } },
+          { text: 'Shaklga yuzlanib gaplashaman.', next: 'witness' },
+          { text: 'Dalilni olib, haqiqatni tan olaman.', next: 'reversal', set: { realized: true } }
         ]
       },
 
       whisper: {
         kicker: 'III bob',
-        title: 'Tanish ovoz',
+        title: pick(rng, ['Tanish ovoz', 'Pichirlash', 'Ichkaridagi chaqiriq']),
         icon: '◉',
-        text: textFor(
-          `${cap(profile.sound)} orasidan ovoz ajraldi. Bu sizning ovozingiz edi — lekin siz gapirmagansiz.\n\n«Qo'rqma,» dedi u. «Men faqat ${T}ni eslatish uchun keldim. Uni ochma. Ochilsa, o'rnimni egallaysan.»\n\nShu payt eshik ortida qadam tovushi eshitildi. Sekin. O'lchab.`
-        ),
+        text: pick(rng, whisperTexts),
         choices: [
-          { text: 'Ovoz aytgan yozuvni qidiraman.', next: 'hidden', set: { foundProof: true } },
-          { text: 'Eshik tomon yuguraman.', next: 'corridor', set: { fled: true } },
-          { text: '«Hammasi yolg\'on!» deb baqiraman.', next: 'reversal', set: { realized: true } }
+          { text: 'Ovoz aytgan narsani qidiraman.', next: 'hidden', set: { foundProof: true } },
+          { text: 'Qochishga harakat qilaman.', next: 'corridor', set: { fled: true } },
+          { text: 'Ovozga qarshi turaman.', next: 'reversal', set: { realized: true } }
         ]
       },
 
       witness: {
         kicker: 'III bob',
-        title: 'Qarshi tomondagi men',
+        title: pick(rng, ['Qarshi tomondagi men', 'Soyali yuz', 'Ikkinchi qadam']),
         icon: '◈',
-        text: textFor(
-          `${cap(profile.figure)} yaqinlashdi. Uning yuzi sizniki edi. Ko'zlari esa sizda yo'q bo'lgan bir xil charchoq bilan to'la.\n\n«Siz ${T}ni tanlagandingiz,» dedi u xotirjam. «Men esa qolgan qismini kutdim.»\n\nSiz orqangizga o'girildingiz. O'sha paytda xonada ikkita nafas bor edi.`
-        ),
+        text: pick(rng, witnessTexts),
         choices: [
-          { text: 'Bolalikdagi eski xotirani eslayman.', next: 'memory', set: { remembered: true } },
-          { text: 'Devor ortidagi yashirin yozuvni qidiraman.', next: 'hidden', set: { foundProof: true } },
-          { text: 'Savol bermay, yakuniy eshikka boraman.', next: 'final' }
+          { text: 'Eski xotirani eslayman.', next: 'memory', set: { remembered: true } },
+          { text: 'Yashirin dalilni qidiraman.', next: 'hidden', set: { foundProof: true } },
+          { text: 'To\'g\'ridan-to\'g\'ri oxirgi eshikka boraman.', next: 'final' }
         ]
       },
 
       hidden: {
         kicker: 'IV bob',
-        title: 'Yashirin haqiqat',
+        title: pick(rng, ['Yashirin haqiqat', 'Topilgan qog\'oz', 'Yopiq bo\'shliq']),
         icon: '✦',
-        text: textFor(
-          `Devor bo'shlig'ida kichik qog'oz topdingiz. Unda ${profile.secret} yozilgan edi.\n\nTagida qo'shimcha: «Agar buni o'qiyotgan bo'lsang, demak siz hali ham tanlov qila olasiz. ${T} sizni majburlamaydi — faqat eslatadi.»\n\nQog'ozni cho'ntagingizga soldingiz. Orqangizdagi nafas yaqinlashdi.`
-        ),
+        text: pick(rng, hiddenTexts),
         choices: [
-          { text: 'Hammasini tushunib, oxirgi eshikka boraman.', next: 'reversal', set: { realized: true } },
-          { text: 'To\'g\'ridan-to\'g\'ri yakuniy tanlovga o\'taman.', next: 'final' }
+          { text: 'Bu haqiqatni o\'zim bilan olib, oldinga boraman.', next: 'reversal', set: { realized: true } },
+          { text: 'Darhol yakuniy tanlovga o\'taman.', next: 'final' }
         ]
       },
 
       memory: {
         kicker: 'IV bob',
-        title: 'Eslash',
+        title: pick(rng, ['Eslash', 'Qaytgan xotira', 'Unutilgan lahza']),
         icon: '◷',
-        text: textFor(
-          `Siz ko'zingizni yumdingiz va o'sha eski kunni ko'rdingiz: ${profile.place}, ${profile.sound}, va orqangizda qolgan kichik bir narsa.\n\nSiz o'shanda qaytib qaramagansiz. Yillar o'tib, ${T} sizni yana shu joyga olib keldi.\n\n«Endi esladingiz,» dedi qarshingizdagi o'zingiz. «Qolgani sizning qo'lingizda.»`
-        ),
+        text: pick(rng, memoryTexts),
         choices: [
-          { text: 'Qo\'limni uzataman.', next: 'final', set: { tookHand: true } },
-          { text: 'Xotirani ortga qaytarib, eshikka yuraman.', next: 'reversal', set: { realized: true } }
+          { text: 'Qo\'limni uzataman va yuzlashaman.', next: 'final', set: { tookHand: true } },
+          { text: 'Haqiqatni tan olib, eshikka yuraman.', next: 'reversal', set: { realized: true } }
         ]
       },
 
       reversal: {
         kicker: 'IV bob',
-        title: 'Burilish',
+        title: pick(rng, ['Burilish', 'Tushuncha', 'Haqiqat lahzasi']),
         icon: '☍',
         text: (flags) => {
-          let t = `Siz to'xtadingiz. ${cap(profile.figure)} ham to'xtadi. Ikkalangiz bir xil qadam, bir xil nafas bilan harakat qilayotganingizni sezdingiz.\n\n`;
-          if (flags.foundProof) t += `Cho'ntagingizdagi yozuv yodingizga keldi: ${profile.secret}.\n\n`;
-          else if (flags.heardVoice) t += `O'sha tanish ovoz yana pichirladi: «Qaytish uchun esla.»\n\n`;
-          else t += `Siz ${T} haqida birinchi marta o'ylagan lahzangizni esladingiz.\n\n`;
-          return t + `Oldingizda oxirgi eshik ochildi. Undan tashqarida ${profile.twist} kutib turardi.`;
+          const base = pick({ ...rng, _:0, valueOf(){return 0;} }, reversalTexts); // fallback
+          // deterministic per flags: choose by seed+flags
+          const fseed = hashString(topic + '|' + (flags.foundProof?'1':'0') + (flags.heardVoice?'1':'0') + (flags.tookHand?'1':'0'));
+          const r2 = makeRng(fseed);
+          let t = pick(r2, reversalTexts) + "\n\n";
+          if (flags.foundProof) t += `Topgan dalilingiz buni tasdiqladi: ${profile.secret}.`;
+          else if (flags.heardVoice) t += `Ovozingizdagi ogohlantirish endi mantiqqa sig'di.`;
+          else if (flags.tookHand) t += `Uzatilgan qo'l sizni qo'rqitmadı — u sizni tanidi.`;
+          else t += `Endi ${T} siz uchun noma'lum emas.`;
+          return t;
         },
         choices: [
           { text: 'Haqiqatni qabul qilib, eshikdan o\'taman.', next: 'final' },
-          { text: 'Yana bir bor orqamga qaramay yuguraman.', next: 'corridor', set: { fled: true } }
+          { text: 'Yana qochishga urinamay, ortimga qaytaman.', next: 'corridor', set: { fled: true } }
         ]
       },
 
       corridor: {
         kicker: 'III bob',
-        title: 'Tor yo\'lak',
+        title: pick(rng, ['Tor yo\'lak', 'Qaytish yo\'li', 'Yopiq koridor']),
         icon: '▮',
-        text: textFor(
-          `Siz chiqishga yurdingiz. Lekin yo'lak har qadamda biroz torayardi. Devorlarda bir xil eshiklar, hammasida ${T} so'zi yozilgan.\n\nOxirgi eshik oldida to'xtadingiz. Oynada aksingiz sizdan oldin qo'lini ko'tardi — bu safar siz emas, u birinchi bo'ldi.\n\n«Tanlov hali sizniki,» dedi u.`
-        ),
+        text: pick(rng, corridorTexts),
         choices: [
-          { text: 'Eshikni ochaman.', next: 'final' },
-          { text: 'Aks bilan yuzma-yuz gaplashaman.', next: 'memory', set: { remembered: true } }
+          { text: 'Oxirgi eshikni ochaman.', next: 'final' },
+          { text: 'To\'xtab, xotiram bilan yuzlashaman.', next: 'memory', set: { remembered: true } }
         ]
       },
 
       final: {
         kicker: 'V bob',
-        title: 'Oxirgi tanlov',
+        title: pick(rng, ['Oxirgi tanlov', 'Yakuniy eshik', 'So\'nggi qaror']),
         icon: '✦',
         text: (flags) => {
-          let t = `Hammasi jim. Oldingizda ${profile.object} va bitta ochiq eshik turibdi. ${cap(profile.figure)} sizga qaraydi — endi na qo'rqinchli, na begona.\n\n`;
-          if (flags.foundProof) t += `Topgan yozuvingiz haqiqatni tasdiqlaydi: ${profile.twist}.\n\n`;
-          else if (flags.tookHand) t += `Siz allaqachon qo'lini ushlab ulgurgansiz. U qo'limni qo'yib yubormadi.\n\n`;
-          else if (flags.fled) t += `Siz qochishga urindingiz, lekin eshik sizni yana shu yerga qaytardi.\n\n`;
-          else t += `Siz ${T} bilan bog'liq hamma narsani endi o'z ko'zingiz bilan ko'rdingiz.\n\n`;
-          return t + `「Bir eshik — qaytish. Bir eshik — qolish. Uchinchisi — eslash.」`;
+          const fseed = hashString(topic + '|final|' + (flags.foundProof?'p':'') + (flags.tookHand?'h':'') + (flags.fled?'f':'') + (flags.realized?'r':''));
+          const r2 = makeRng(fseed);
+          let t = pick(r2, finalTexts) + "\n\n";
+          if (flags.foundProof) t += `Qo'lingizdagi dalil jim turibdi, lekin hammasini aytib bo'lgan: ${profile.secret}.`;
+          else if (flags.tookHand) t += `Siz qo'rqmagan qo'lni qo'yib yubormadingiz. Bu tanlov allaqachon jasorat edi.`;
+          else if (flags.fled) t += `Qochish ham javob bo'ldi — lekin u sizni aynan shu eshikka qaytardi.`;
+          else t += `${cap(T)} haqidagi savol endi tashqarida emas, sizning ichingizda.`;
+          return t;
         },
         choices: [
-          { text: 'Dalilni ko\'rsatib, haqiqatni qabul qilaman va chiqaman.', next: 'ending_good', requires: { foundProof: true } },
-          { text: 'Qo\'limni uzatib, o\'tmishimni o\'zim bilan olib ketaman.', next: 'ending_good', requires: { tookHand: true }, requiresNot: { foundProof: true } },
-          { text: 'Eshikdan chiqib, hech narsani o\'zgartirmayman.', next: 'ending_neutral' },
-          { text: 'O\'rnimda qolaman va kutishni davom ettiraman.', next: 'ending_bad' }
+          { text: 'Dalilni tan olib, haqiqat bilan chiqaman.', next: 'ending_good', requires: { foundProof: true } },
+          { text: 'Qo\'lni ushlab, o\'tmishimni o\'zim bilan olib ketaman.', next: 'ending_good', requires: { tookHand: true }, requiresNot: { foundProof: true } },
+          { text: 'Eshikdan chiqaman, lekin hammasini unutmayman.', next: 'ending_neutral' },
+          { text: 'Shu yerda qolib, qo\'rquvga taslim bo\'laman.', next: 'ending_bad' }
         ]
       },
 
       ending_good: {
         kicker: 'Yakun',
-        title: 'Yorug\' qaytish',
+        title: pick(rng, ['Yorug\' qaytish', 'Erkin nafas', 'Ochiq eshik']),
         icon: '☀',
         isEnding: true,
         endingId: 'ai_good',
         endingType: 'good',
         endingTitle: 'Tushunilgan sir',
         choices: [],
-        endingText: (() => `Siz ${T} ortida yashiringan haqiqatni qabul qildingiz: ${profile.twist}.\n\nEshik ochildi. Tashqarida tong yorishayotgan edi. ${cap(profile.sound)} endi faqat oddiy tong shovqiniga aylandi.\n\nSiz qaytib keldingiz. Lekin bu safar orqangizda hech kim qolmagan edi.`)()
+        endingText: pick(rng, [
+          `Siz ${T} ortidagi haqiqatni qabul qildingiz: ${profile.twist}.\n\n${cap(profile.place)} ortda qoldi. ${cap(profile.sound)} endi oddiy xotiraga aylandi. Siz chiqdingiz — bu safar yolg'iz emas, o'zingiz bilan.`,
+          `Haqiqat og'ir edi, lekin yolg'ondan yengilroq chiqdi. ${T} sizni sindirmadi, aksincha uyg'otdi.\n\nEshik ortida tong bor edi. ${cap(profile.figure)} ham endi sizga qarshi emasdi. Siz ozod bo'ldingiz.`
+        ])
       },
 
       ending_neutral: {
         kicker: 'Yakun',
-        title: 'Jim javob',
+        title: pick(rng, ['Jim javob', 'Yopilmagan eshik', 'Xira xotira']),
         icon: '◐',
         isEnding: true,
         endingId: 'ai_neutral',
         endingType: 'neutral',
         endingTitle: 'Yarim eslangan tun',
         choices: [],
-        endingText: (() => `Siz chiqib ketdingiz. ${T} haqidagi voqea xotirangizda xira iz qoldirdi.\n\nErtasi kuni hamma narsa oddiy edi. Faqat bir detal: qayerdadir ${profile.sound} eshitilganda, yuragingiz bir soniya to'xtab qolardi.\n\nSiz tirik qoldingiz. Ba'zi savollar esa javobsiz qolishni tanladi.`)()
+        endingText: pick(rng, [
+          `Siz chiqib ketdingiz. ${T} haqidagi voqea butunlay tushunilmadi, lekin iz qoldirdi.\n\nBa'zan ${profile.sound} eshitilganda yuragingiz sekinlashadi. Siz tirik qoldingiz — ammo savol ham tirik.`,
+          `Siz eshikdan o'tdingiz, lekin ${T}ning bir qismi ichingizda qoldi.\n\nHayot davom etdi. Faqat ayrim tunlarda ${profile.place} tushingizga kiradi va siz uyg'onib ketasiz.`
+        ])
       },
 
       ending_bad: {
         kicker: 'Yakun',
-        title: 'Qolgan qism',
+        title: pick(rng, ['Qolgan qism', 'Qaytish', 'Sukut']),
         icon: '●',
         isEnding: true,
         endingId: 'ai_bad',
         endingType: 'bad',
         endingTitle: 'Kutuvchi aks',
         choices: [],
-        endingText: (() => `Siz qoldingiz. Eshik sekin yopildi va ${T} o'z o'rniga qaytdi.\n\nKeyingi kuni boshqa bir odam ${profile.place}ga kiradi. U ${profile.object}ni ko'radi va ${profile.sound}ni eshitadi.\n\nSiz esa uning orqasida, oynaning ichidan jim kutib turasiz — xuddi sizni kutishgandek.`)()
+        endingText: pick(rng, [
+          `Siz qoldingiz. ${cap(profile.place)} eshikni yopdi va ${T} sizning nomingizni o'z ro'yxatiga yozdi.\n\nKeyingi safar kimdir bu yerga kirsa, ${profile.sound}ni eshitadi va qorong'uda sizning soyangizni ko'radi.`,
+          `Tanlov qilishdan voz kechdingiz. ${T} esa sizdan voz kechmadi.\n\nEndi ${profile.figure} sizning o'rningizda yuradi, siz esa uning joyida kutasiz. Aylana yopildi.`
+        ])
       }
     };
 
     return {
       id,
       title,
-      tagline: `${T} asosida yaratilgan shaxsiy qo'rqinchli hikoya`,
-      description: `${caps} mavzusida sintez qilingan interaktiv hikoya: ${profile.place}, yashirin dalillar va uch xil yakun.`,
+      tagline: pick(rng, [
+        `${T} siz o'ylaganchalik oddiy emas.`,
+        `${T} bilan bog'liq bir sir ochilmoqda.`,
+        `${T} ortida yashiringan qo'rquv sizni kutmoqda.`
+      ]),
+      description: `${caps} mavzusida yaratilgan shaxsiy hikoya: ${profile.place}, yashirin dalillar va 3 ta yakun.`,
       duration: '6–8 daqiqa',
-      intensity: 'Yuqori',
+      intensity: pick(rng, ['Yuqori', 'Juda yuqori', 'O\'rtacha']),
       intensityLevel: 3,
       cover: COVERS[seed % COVERS.length],
       coverAlt: `${topic} mavzusidagi atmosferik ko'rinish`,
