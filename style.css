@@ -3178,3 +3178,109 @@ body {
     animation: none;
   }
 }
+
+/* ==========================================
+   DREAD LAYER - watcher, cold flashes, whispers
+   ========================================== */
+.fx-vignette {
+  background:
+    radial-gradient(ellipse 68% 68% at 50% 45%, transparent 0%, rgba(0,0,0,0.38) 52%, rgba(0,0,0,0.9) 100%);
+}
+
+.site-bg-overlay {
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 35%, rgba(110, 14, 18, 0.16) 0%, transparent 70%),
+    radial-gradient(ellipse 95% 75% at 50% 110%, rgba(0,0,0,0.97) 0%, transparent 70%),
+    linear-gradient(180deg, rgba(0,0,0,0.42) 0%, rgba(0,0,0,0.18) 40%, rgba(0,0,0,0.78) 100%);
+}
+
+/* Faint female silhouette watching from the dark edge of the screen */
+.watcher {
+  position: absolute;
+  right: 8%;
+  bottom: 0;
+  width: min(22vw, 220px);
+  height: min(52vh, 420px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+  z-index: 1;
+}
+
+.watcher.peek {
+  opacity: 0.55;
+  animation: watcherBlink 2.4s ease-in-out infinite;
+}
+
+.watcher-hair {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 46% 26% at 50% 18%, rgba(6, 5, 10, 0.96) 0%, rgba(6, 5, 10, 0.7) 70%, transparent 75%),
+    linear-gradient(180deg, rgba(8, 7, 12, 0.92) 0%, rgba(8, 7, 12, 0.55) 60%, transparent 100%);
+  clip-path: polygon(20% 8%, 50% 0%, 80% 8%, 92% 45%, 100% 100%, 72% 86%, 50% 100%, 28% 86%, 0% 100%, 8% 45%);
+  filter: blur(2px);
+}
+
+.watcher-eyes {
+  position: absolute;
+  top: 17%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 34%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.watcher-eyes span {
+  width: 7px;
+  height: 5px;
+  border-radius: 50%;
+  background: #f2f6ff;
+  box-shadow: 0 0 12px 3px rgba(220, 235, 255, 0.6), 0 0 22px rgba(180, 0, 18, 0.5);
+}
+
+.dread-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(ellipse 70% 60% at 50% 50%, rgba(190, 210, 235, 0.08), rgba(30, 0, 6, 0.45));
+  transition: opacity 0.16s ease;
+}
+
+.dread-flash.cold {
+  opacity: 1;
+}
+
+.whisper-caption {
+  position: fixed;
+  left: 50%;
+  bottom: 16%;
+  transform: translateX(-50%);
+  z-index: 66;
+  pointer-events: none;
+  opacity: 0;
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1.1rem, 2.6vw, 1.7rem);
+  letter-spacing: 0.14em;
+  color: #e8edf5;
+  text-shadow: 0 0 18px rgba(200, 220, 255, 0.65), 0 2px 12px #000;
+  white-space: nowrap;
+  transition: opacity 0.55s ease;
+}
+
+.whisper-caption.show {
+  opacity: 0.92;
+}
+
+@keyframes watcherBlink {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-8px) scale(1.03); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .watcher.peek { animation: none; }
+}

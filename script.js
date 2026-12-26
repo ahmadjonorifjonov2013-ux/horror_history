@@ -158,9 +158,24 @@
   const jumpscareVideo = $('jumpscare-video');
   const jumpscareFallback = $('jumpscare-fallback');
   const screamAudio = $('audio-scream');
+  const whisperAudio = $('audio-whisper');
+  const watcher = $('watcher');
+  const dreadFlash = $('dread-flash');
+  const whisperCaption = $('whisper-caption');
   const toggleJumpscare = $('toggle-jumpscare');
   let jumpscareTimer = null;
+  let microScareTimer = null;
   let jumpscareBusy = false;
+  let preScareTimer = null;
+  const WHISPER_LINES = [
+    "Orqangga qaramagin…",
+    "Nafasingni eshitdim…",
+    "Men uydaman…",
+    "Chiroqni o'chirma…",
+    "U allaqachon yoningdada…",
+    "Eshik yopiq, lekin men ichkaridaman…",
+    "Ko'zlaringni yumma…"
+  ];
 
   // ---------------------------
   // Utilities
@@ -303,9 +318,15 @@
     // Scare only during active gameplay
     if (name === 'game') {
       scheduleJumpscare();
+      scheduleMicroScare();
     } else {
       clearTimeout(jumpscareTimer);
+      clearTimeout(microScareTimer);
       jumpscareTimer = null;
+      microScareTimer = null;
+      if (whisperCaption) whisperCaption.classList.remove('show');
+      if (dreadFlash) dreadFlash.classList.remove('cold');
+      if (watcher) watcher.classList.remove('peek');
     }
   }
 
@@ -555,7 +576,10 @@
     updateProgressBar();
 
     // Text
-    const text = typeof scene.text === 'function' ? scene.text({ ...currentFlags }) : (scene.text || '');
+    let text = typeof scene.text === 'function' ? scene.text({ ...currentFlags }) : (scene.text || '');
+    if (window.HorrorDread && window.HorrorDread.sceneText) {
+      text = window.HorrorDread.sceneText(currentStory.id, scene, visitedCount, currentFlags);
+    }
     typewriterFullText = String(text);
     startTypewriter(typewriterFullText);
 
@@ -772,7 +796,9 @@
     endingBadge.className = 'ending-badge ' + (scene.endingType || '');
     endingTitle.textContent = scene.endingTitle || scene.title || 'Yakun';
     endingStoryName.textContent = currentStory.title;
-    endingText.textContent = scene.endingText || scene.text || '';
+    endingText.textContent = (window.HorrorDread && window.HorrorDread.endingText)
+      ? window.HorrorDread.endingText(scene, currentStory.id)
+      : (scene.endingText || scene.text || '');
     endingHint.textContent = scene.endingHint ? `Maslahat: ${scene.endingHint}` : '';
 
     updateProgressBar();
@@ -1039,6 +1065,7 @@
     const ctx = ensureAudioContext();
     if (!ctx) return;
     if (screamBuffer) return;
+    if (whisperAudio) { try { whisperAudio.load(); } catch (e) {} }
     fetch('assets/sounds/scream.wav')
       .then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('scream unavailable')))
       .then(ab => ctx.decodeAudioData(ab))
@@ -1117,13 +1144,52 @@
     }
   }
 
+  function playWhisperAudio() {
+    if (!whisperAudio) return;
+    try {
+      const vol = Math.max(0.3, clamp(Number(appState.settings.volume) || 50, 0, 100) / 100) * 0.7;
+      whisperAudio.volume = vol;
+      whisperAudio.currentTime = 0;
+      const p = whisperAudio.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    } catch (e) {}
+  }
+
+  function showWhisper(line, duration) {
+    if (whisperCaption) {
+      whisperCaption.textContent = line;
+      whisperCaption.classList.add('show');
+      setTimeout(() => whisperCaption.classList.remove('show'), duration || 1100);
+    }
+    if (dreadFlash && !prefersReducedMotion()) {
+      dreadFlash.classList.add('cold');
+      setTimeout(() => dreadFlash.classList.remove('cold'), 150);
+    }
+    if (watcher) {
+      watcher.classList.add('peek');
+      setTimeout(() => watcher.classList.remove('peek'), duration || 1100);
+    }
+  }
+
+  function scheduleMicroScare() {
+    clearTimeout(microScareTimer);
+    if (!isJumpscareEnabled() || !screens.game.classList.contains('screen-active')) return;
+    microScareTimer = setTimeout(() => {
+      if (screens.game.classList.contains('screen-active') && !anyModalOpen() && !jumpscareBusy) {
+        showWhisper(WHISPER_LINES[Math.floor(Math.random() * WHISPER_LINES.length)], 950);
+        if (appState.settings.soundEnabled) playWhisperAudio();
+      }
+      scheduleMicroScare();
+    }, 11000 + Math.floor(Math.random() * 12000));
+  }
+
   function scheduleJumpscare() {
     clearTimeout(jumpscareTimer);
     if (!isJumpscareEnabled()) return;
-    // First scare comes early in the story, later ones at random intervals
+    // First scare comes early in the story, later ones more often
     const delay = jumpscareShownOnce
-      ? 25000 + Math.floor(Math.random() * 20000)
-      : 9000 + Math.floor(Math.random() * 6000);
+      ? 18000 + Math.floor(Math.random() * 14000)
+      : 7000 + Math.floor(Math.random() * 5000);
     jumpscareTimer = setTimeout(() => {
       triggerJumpscare();
     }, delay);
@@ -1136,13 +1202,18 @@
     if (!force && anyModalOpen()) { scheduleJumpscare(); return; }
 
     jumpscareBusy = true;
-    showJumpscare();
-    // hide after a short burst
-    setTimeout(() => {
-      hideJumpscare();
-      jumpscareBusy = false;
-      scheduleJumpscare();
-    }, 1400);
+    // Cold whisper build-up before the ghost-woman appears
+    showWhisper(WHISPER_LINES[Math.floor(Math.random() * WHISPER_LINES.length)], 1200);
+    playWhisperAudio();
+    preScareTimer = setTimeout(() => {
+      preScareTimer = null;
+      showJumpscare();
+      setTimeout(() => {
+        hideJumpscare();
+        jumpscareBusy = false;
+        scheduleJumpscare();
+      }, 1400);
+    }, 1150);
   }
 
   function showJumpscare() {
@@ -1158,7 +1229,13 @@
   function hideJumpscare() {
     if (!jumpscareEl) return;
     jumpscareEl.classList.remove('active', 'shake');
+    if (preScareTimer) { clearTimeout(preScareTimer); preScareTimer = null; }
+    if (whisperCaption) whisperCaption.classList.remove('show');
+    if (dreadFlash) dreadFlash.classList.remove('cold');
+    if (watcher) watcher.classList.remove('peek');
+    if (whisperAudio) { try { whisperAudio.pause(); whisperAudio.currentTime = 0; } catch (e) {} }
     stopScream();
+    jumpscareBusy = false;
   }
 
   // ---------------------------

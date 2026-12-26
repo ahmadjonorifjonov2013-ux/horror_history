@@ -25,8 +25,14 @@
   <!-- Background -->
   <div class="site-bg" id="site-bg" aria-hidden="true">
     <div class="site-bg-image" id="site-bg-image"></div>
+    <div class="watcher" id="watcher">
+      <div class="watcher-hair"></div>
+      <div class="watcher-eyes"><span></span><span></span></div>
+    </div>
     <div class="site-bg-overlay"></div>
   </div>
+  <div class="dread-flash" id="dread-flash" aria-hidden="true"></div>
+  <div class="whisper-caption" id="whisper-caption" aria-hidden="true"></div>
 
   <!-- Top bar -->
   <header class="topbar" id="topbar">
@@ -69,23 +75,23 @@
       <div class="landing-inner">
         <p class="eyebrow landing-eyebrow">
           <span class="eyebrow-line" aria-hidden="true"></span>
-          <span class="eyebrow-text">Interaktiv psixologik triller</span>
+          <span class="eyebrow-text">Interaktiv psixologik qo'rqinch</span>
           <span class="eyebrow-line" aria-hidden="true"></span>
         </p>
 
         <div class="title-wrap">
           <div class="title-glow" aria-hidden="true"></div>
-          <p class="title-pre">Sizning tanlovingiz. Sizning taqdiringiz.</p>
+          <p class="title-pre">Eshik yopildi. Orqangda kimdir nafas oladi.</p>
           <h1 class="main-title" aria-label="Horror Story">
             <span class="title-word title-word-horror">HORROR</span>
             <span class="title-word title-word-story">STORY</span>
           </h1>
-          <p class="main-subtitle">Har bir tanlov oxiratni o'zgartiradi.</p>
+          <p class="main-subtitle">Har bir tanlov sizni qorong'iga yaqinlashtiradi.</p>
         </div>
 
         <p class="landing-lead">
-          O'n ta sirli hikoya va o'zingiz yaratadigan cheksiz hikoyalar. Har bir qaror sizni boshqa oxiratga olib boradi.
-          Hech kim sizni ogohlantirmaydi — faqat o'zingiz.
+          O'n ta yurakni sovutadigan hikoya va o'zingiz yaratadigan cheksiz qo'rqinch.
+          Oynaga, soyaga va orqangizdagi nafasga ishonmang. Bu yerda hech kim ogohlantirmaydi — faqat uzun sochli arvoh ayol kutadi.
         </p>
 
         <div class="landing-actions">
@@ -559,16 +565,19 @@
 
   <!-- Audio elements (no autoplay, user-initiated) -->
   <audio id="audio-rain" loop preload="none">
-    <source src="https://assets.mixkit.co/active_storage/sfx/2515/2515-preview.mp3" type="audio/mpeg">
+    <source src="assets/sounds/rain.wav" type="audio/wav">
   </audio>
   <audio id="audio-wind" loop preload="none">
-    <source src="https://assets.mixkit.co/active_storage/sfx/1169/1169-preview.mp3" type="audio/mpeg">
+    <source src="assets/sounds/wind.wav" type="audio/wav">
   </audio>
   <audio id="audio-footsteps" loop preload="none">
-    <source src="https://assets.mixkit.co/active_storage/sfx/2227/2227-preview.mp3" type="audio/mpeg">
+    <source src="assets/sounds/footsteps.wav" type="audio/wav">
   </audio>
   <audio id="audio-knock" loop preload="none">
-    <source src="https://assets.mixkit.co/active_storage/sfx/2795/2795-preview.mp3" type="audio/mpeg">
+    <source src="assets/sounds/knock.wav" type="audio/wav">
+  </audio>
+  <audio id="audio-whisper" preload="auto">
+    <source src="assets/sounds/whisper.wav" type="audio/wav">
   </audio>
   <audio id="audio-scream" preload="auto">
     <source src="assets/sounds/scream.wav" type="audio/wav">
@@ -576,6 +585,7 @@
 
   <script src="stories.js"></script>
   <script src="ai-stories.js"></script>
+  <script src="dread.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

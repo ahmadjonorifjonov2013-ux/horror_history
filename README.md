@@ -18,7 +18,7 @@
 - **✦ AI Hikoya Yaratuvchisi**: istalgan mavzuni yozing (masalan, `eski maktab`, `suv osti`, `to'ylar`) — sayt o'sha mavzu asosida to'liq tarmoqlanuvchi hikoya, dalillar va 3 ta yakunni darhol sintez qilib beradi. Yaratilgan hikoyalar LocalStorage'da saqlanadi, ularni o'ynash yoki o'chirish mumkin. Cheksiz sonli hikoya yaratish mumkin.
 - Tanlovlar keyingi voqealarga ta'sir qiladi (bayroqlar / holat tizimi)
 - Yozuv mashinkasi (typewriter) effekti — bosib o'tkazib yuborish mumkin
-- **Qo'rqitish effekti**: arvoh videosi va qichqiriq ovozi tasodifiy paytda yoki sahna almashganda paydo bo'ladi; sozlamalardan o'chirish mumkin
+- **Qo'rqitish effekti**: uzun sochli arvoh ayol, sovuq shivirlagan ogohlantirish va mahalliy qichqiriq ovozi o'yin davomida paydo bo'ladi; sozlamalardan o'chirish mumkin
 - **Burchakdagi qo'llanma**: o'ng pastki burchakdagi `?` tugmasi orqali o'yin bo'yicha yo'riqnoma
 - LocalStorage orqali saqlash:
   - hikoya jarayoni
@@ -55,6 +55,7 @@ Horror Story/
 ├── style.css        # Atmosferik dizayn va animatsiyalar
 ├── stories.js       # 10 ta tayyor hikoya (STORIES massivi)
 ├── ai-stories.js    # AI hikoya sintezatorchi (HorrorStoryAI)
+├── dread.js         # Qo'rquv qatlami: har sahna va yakunga qo'shimcha vahima matnlari
 ├── script.js        # O'yin dvigateli, saqlash, ovoz, modallar
 ├── README.md
 └── assets/
@@ -65,7 +66,7 @@ Horror Story/
 ## Eslatmalar
 
 - Ovozlar sukut bo'yicha o'chiq. Ularni sozlamalar orqali yoki bosh sahifadagi ovoz tugmasi orqali yoqish mumkin.
-- Ovoz va arvoh video fayllari tashqi manbadan yuklanadi; internet bo'lmasa yoki fayl yuklanmasa ham o'yin va qo'rqitish effekti (CSS arvoh yuzi bilan) ishlaydi.
+- Barcha ovoz fayllari (`assets/sounds/`) mahalliy: yomg'ir, shamol, qadam, taqillatish, shivirlash va ayol qichqirig'i internetsiz ham ishlaydi. Arvoh ayol CSS bilan chizilgan, tashqi video talab qilmaydi.
 - Fon rasmlari tashqi (Unsplash) manbadan olinadi, yuklanmasa gradient fallback ko'rinadi.
 - Yangi tayyor hikoya qo'shish uchun `stories.js` ichidagi `STORIES` massiviga obyekt qo'shing.
 
