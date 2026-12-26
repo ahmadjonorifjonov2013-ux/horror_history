@@ -354,7 +354,7 @@
         <div class="setting-row">
           <div class="setting-info">
             <p class="setting-label">Qo'rqitish effekti</p>
-            <p class="setting-desc">Ba'zan kutilmagan arvoh va qichqiriq paydo bo'ladi. Xohlamasangiz o'chiring.</p>
+            <p class="setting-desc">Ba'zan kutilmagan arvoh ayol va qichqiriq paydo bo'ladi. Xohlamasangiz o'chiring.</p>
           </div>
           <button class="toggle" id="toggle-jumpscare" role="switch" aria-checked="true" aria-label="Qo'rqitish effekti">
             <span class="toggle-thumb"></span>
@@ -500,7 +500,7 @@
             <div class="help-item-num">4</div>
             <div class="help-item-body">
               <p class="help-item-title">Ovoz va sozlamalar</p>
-              <p class="help-item-text">Yuqoridagi <strong>"Sozlamalar"</strong> orqali fon ovozini, balandlikni, matn tezligini va qo'rqitish effektini sozlashingiz mumkin. Ovoz sukut bo'yicha o'chiq.</p>
+              <p class="help-item-text">Yuqoridagi <strong>"Sozlamalar"</strong> orqali fon ovozini, balandlikni, matn tezligini va qo'rqitish effektini sozlashingiz mumkin. Ovoz sukut bo'yicha o'chiq; qo'rqitish paytidagi arvoh ayol qichqirig'i alohida eshitiladi.</p>
             </div>
           </div>
           <div class="help-item">
@@ -526,20 +526,27 @@
     </div>
   </div>
 
-  <!-- Jumpscare / Ghost overlay -->
+  <!-- Jumpscare / Ghost woman overlay -->
   <div class="jumpscare" id="jumpscare" aria-hidden="true">
     <div class="jumpscare-backdrop"></div>
     <div class="jumpscare-stage">
-      <video class="jumpscare-video" id="jumpscare-video" muted playsinline preload="auto">
-        <source src="https://assets.mixkit.co/videos/preview/mixkit-mysterious-hooded-figure-in-the-forest-40969-large.mp4" type="video/mp4">
-      </video>
-      <div class="jumpscare-fallback show" id="jumpscare-fallback">
-        <div class="ghost-face">
-          <div class="ghost-eyes">
-            <span class="ghost-eye"></span>
-            <span class="ghost-eye"></span>
+      <div class="jumpscare-fallback show" id="jumpscare-fallback" role="img" aria-label="Uzun sochli arvoh ayol">
+        <div class="ghost-woman">
+          <div class="ghost-gown"></div>
+          <div class="ghost-hair ghost-hair-back"></div>
+          <div class="ghost-hair ghost-hair-left"></div>
+          <div class="ghost-hair ghost-hair-right"></div>
+          <div class="ghost-face">
+            <div class="ghost-brows"><span></span><span></span></div>
+            <div class="ghost-eyes">
+              <span class="ghost-eye"></span>
+              <span class="ghost-eye"></span>
+            </div>
+            <div class="ghost-tears"><span></span><span></span></div>
+            <div class="ghost-nose"></div>
+            <div class="ghost-mouth"></div>
           </div>
-          <div class="ghost-mouth"></div>
+          <div class="ghost-hair ghost-hair-front"></div>
         </div>
         <div class="ghost-mist"></div>
       </div>
@@ -563,8 +570,8 @@
   <audio id="audio-knock" loop preload="none">
     <source src="https://assets.mixkit.co/active_storage/sfx/2795/2795-preview.mp3" type="audio/mpeg">
   </audio>
-  <audio id="audio-scream" preload="none">
-    <source src="https://assets.mixkit.co/active_storage/sfx/2487/2487-preview.mp3" type="audio/mpeg">
+  <audio id="audio-scream" preload="auto">
+    <source src="assets/sounds/scream.wav" type="audio/wav">
   </audio>
 
   <script src="stories.js"></script>

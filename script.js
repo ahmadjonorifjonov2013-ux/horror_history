@@ -300,6 +300,13 @@
     } else {
       topbar.classList.add('scrolled');
     }
+    // Scare only during active gameplay
+    if (name === 'game') {
+      scheduleJumpscare();
+    } else {
+      clearTimeout(jumpscareTimer);
+      jumpscareTimer = null;
+    }
   }
 
   function goHome() {
@@ -1011,10 +1018,112 @@
     }
   }
 
+  let jumpscareShownOnce = false;
+  let audioContext = null;
+  let screamBuffer = null;
+  let activeScreamNode = null;
+
+  function ensureAudioContext() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioContext) audioContext = new AC();
+      if (audioContext.state === 'suspended') audioContext.resume().catch(() => {});
+      return audioContext;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function preloadScream() {
+    const ctx = ensureAudioContext();
+    if (!ctx) return;
+    if (screamBuffer) return;
+    fetch('assets/sounds/scream.wav')
+      .then(r => r.ok ? r.arrayBuffer() : Promise.reject(new Error('scream unavailable')))
+      .then(ab => ctx.decodeAudioData(ab))
+      .then(buf => { screamBuffer = buf; })
+      .catch(() => {});
+  }
+
+  // Synthesized female scream fallback if the local WAV cannot play
+  function synthScream(ctx, volume) {
+    const now = ctx.currentTime;
+    const dur = 1.25;
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(420, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + 0.16);
+    osc.frequency.exponentialRampToValueAtTime(780, now + 0.55);
+    osc.frequency.exponentialRampToValueAtTime(300, now + dur);
+    const vib = ctx.createOscillator();
+    const vibGain = ctx.createGain();
+    vib.frequency.value = 7.4;
+    vibGain.gain.value = 26;
+    vib.connect(vibGain).connect(osc.frequency);
+    const formant = ctx.createBiquadFilter();
+    formant.type = 'bandpass';
+    formant.frequency.value = 1800;
+    formant.Q.value = 1.4;
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(volume * 0.8, now + 0.03);
+    gain.gain.setValueAtTime(volume * 0.7, now + 0.55);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(formant).connect(gain).connect(ctx.destination);
+    osc.start(now); vib.start(now);
+    osc.stop(now + dur); vib.stop(now + dur);
+  }
+
+  function playScream() {
+    const volume = Math.max(0.35, clamp(Number(appState.settings.volume) || 50, 0, 100) / 100);
+    const ctx = ensureAudioContext();
+    if (ctx && screamBuffer) {
+      try {
+        stopScream();
+        const src = ctx.createBufferSource();
+        src.buffer = screamBuffer;
+        const gain = ctx.createGain();
+        gain.gain.value = volume;
+        src.connect(gain).connect(ctx.destination);
+        src.start(0);
+        activeScreamNode = src;
+        return;
+      } catch (e) { /* fall through */ }
+    }
+    if (screamAudio) {
+      try {
+        screamAudio.volume = volume;
+        screamAudio.currentTime = 0;
+        const sp = screamAudio.play();
+        if (sp && typeof sp.catch === 'function') {
+          sp.catch(() => {
+            if (ctx) { try { synthScream(ctx, volume); } catch (e) {} }
+          });
+        }
+        return;
+      } catch (e) { /* fall through */ }
+    }
+    if (ctx) { try { synthScream(ctx, volume); } catch (e) {} }
+  }
+
+  function stopScream() {
+    if (activeScreamNode) {
+      try { activeScreamNode.stop(); } catch (e) {}
+      activeScreamNode = null;
+    }
+    if (screamAudio) {
+      try { screamAudio.pause(); screamAudio.currentTime = 0; } catch (e) {}
+    }
+  }
+
   function scheduleJumpscare() {
     clearTimeout(jumpscareTimer);
     if (!isJumpscareEnabled()) return;
-    const delay = 35000 + Math.floor(Math.random() * 35000); // 35-70s
+    // First scare comes early in the story, later ones at random intervals
+    const delay = jumpscareShownOnce
+      ? 25000 + Math.floor(Math.random() * 20000)
+      : 9000 + Math.floor(Math.random() * 6000);
     jumpscareTimer = setTimeout(() => {
       triggerJumpscare();
     }, delay);
@@ -1038,48 +1147,18 @@
 
   function showJumpscare() {
     if (!jumpscareEl) return;
+    jumpscareShownOnce = true;
     jumpscareEl.classList.add('active');
     jumpscareEl.classList.toggle('shake', !prefersReducedMotion());
-
-    // video
-    if (jumpscareVideo) {
-      try {
-        jumpscareVideo.currentTime = 0;
-        const p = jumpscareVideo.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch(() => {
-            // show fallback if video can't play
-            if (jumpscareFallback) jumpscareFallback.classList.add('show');
-          });
-        }
-      } catch (e) {
-        if (jumpscareFallback) jumpscareFallback.classList.add('show');
-      }
-    }
-
-    // scream sound (plays regardless of ambient sound setting, but respects volume)
-    if (screamAudio) {
-      try {
-        screamAudio.volume = Math.max(0.35, clamp(Number(appState.settings.volume) || 50, 0, 100) / 100);
-        screamAudio.currentTime = 0;
-        const sp = screamAudio.play();
-        if (sp && typeof sp.catch === 'function') {
-          sp.catch(() => { /* ignore - no audio available */ });
-        }
-      } catch (e) { /* ignore */ }
-    }
+    if (jumpscareFallback) jumpscareFallback.classList.add('show');
+    // Local ghost-woman scream (independent of ambient sound toggle)
+    playScream();
   }
 
   function hideJumpscare() {
     if (!jumpscareEl) return;
     jumpscareEl.classList.remove('active', 'shake');
-    if (jumpscareVideo) {
-      try { jumpscareVideo.pause(); jumpscareVideo.currentTime = 0; } catch (e) {}
-    }
-    if (screamAudio) {
-      try { screamAudio.pause(); screamAudio.currentTime = 0; } catch (e) {}
-    }
-    // keep fallback hidden by default; it will be toggled when needed
+    stopScream();
   }
 
   // ---------------------------
@@ -1497,6 +1576,16 @@
   // ---------------------------
   // Init
   // ---------------------------
+  function setupAudioUnlock() {
+    const unlock = () => {
+      preloadScream();
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('keydown', unlock);
+    };
+    document.addEventListener('pointerdown', unlock, { passive: true });
+    document.addEventListener('keydown', unlock);
+  }
+
   function init() {
     applySettingsToUI();
     bindEvents();
@@ -1531,8 +1620,8 @@
       screamAudio.addEventListener('error', () => { /* ignore */ });
     }
 
-    // Start random scare schedule
-    scheduleJumpscare();
+    // Unlock audio on first user gesture; scares are scheduled when gameplay starts
+    setupAudioUnlock();
   }
 
   if (document.readyState === 'loading') {
