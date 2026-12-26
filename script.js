@@ -62,6 +62,7 @@
   };
 
   const topbar = $('topbar');
+  const hudProgress = $('hud-progress');
   const brandHome = $('brand-home');
   const btnStart = $('btn-start');
   const btnStories = $('btn-stories');
@@ -321,7 +322,16 @@
   // ---------------------------
   // Stories list
   // ---------------------------
+  function updateHudProgress() {
+    if (!hudProgress) return;
+    const stories = getAllStories();
+    const total = stories.reduce((sum, s) => sum + (s.endings ? s.endings.length : 0), 0);
+    const found = stories.reduce((sum, s) => sum + getUnlockedForStory(s.id).length, 0);
+    hudProgress.textContent = `${found}/${total}`;
+  }
+
   function renderStories() {
+    updateHudProgress();
     storiesGrid.innerHTML = '';
     getAllStories().forEach((story, index) => {
       const progress = getStoryProgress(story.id);
@@ -760,6 +770,7 @@
 
     updateProgressBar();
     gameProgressFill.style.width = '100%';
+    updateHudProgress();
 
     showScreen('ending');
   }
@@ -1421,6 +1432,25 @@
 
     // Global keyboard
     document.addEventListener('keydown', (e) => {
+      // Game HUD shortcuts: 1-9 choose, Space/Enter skips typewriter
+      if (screens.game.classList.contains('screen-active') && !anyModalOpen()) {
+        const tag = (e.target && e.target.tagName) || '';
+        if (/^[1-9]$/.test(e.key) && typewriterDone) {
+          const btns = [...choicesList.querySelectorAll('.choice-btn')];
+          const btn = btns[Number(e.key) - 1];
+          if (btn) {
+            e.preventDefault();
+            btn.click();
+            return;
+          }
+        }
+        if ((e.key === ' ' || e.key === 'Enter') && !typewriterDone &&
+            tag !== 'BUTTON' && tag !== 'INPUT' && tag !== 'TEXTAREA') {
+          e.preventDefault();
+          skipTypewriter();
+          return;
+        }
+      }
       if (e.key === 'Escape') {
         if (confirmModal.classList.contains('open')) {
           closeConfirm();
